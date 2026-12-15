@@ -1,0 +1,84 @@
+﻿@{
+    bool loggedIn = Context.Session.GetInt32("MemberID") != null;
+    bool isAdmin = Context.Session.GetString("MemberRole") == "Admin";
+}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MovieBookingWeb</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MovieBookingWeb.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <div class="container site-header-row">
+            @if (loggedIn)
+            {
+                <a asp-controller="Account" asp-action="Profile" class="member-link" title="會員資料">
+                    <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" /><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7" />
+                    </svg>
+                    <span>@Context.Session.GetString("MemberName")</span>
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Movie" asp-action="Index" class="member-link brand">電影訂票</a>
+            }
+
+            <nav class="site-nav">
+                <a asp-controller="Movie" asp-action="Index" class="nav-text">首頁</a>
+                <a asp-controller="Movie" asp-action="Book" asp-route-id="" class="btn btn-sm btn-ticket">快速訂票</a>
+                <a asp-controller="Movie" asp-action="MyBookings" class="nav-text">票匣</a>
+                <a asp-controller="Assistant" asp-action="Index" class="nav-text">AI 助理</a>
+                @if (loggedIn)
+                {
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="nav-text">登出</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="nav-text">登入</a>
+                }
+            </nav>
+
+            <form action="/Movie" method="get" role="search" class="site-search">
+                <input type="search" name="q" class="form-control" placeholder="查電影"
+                       aria-label="查電影" value="@Context.Request.Query["q"]" />
+            </form>
+        </div>
+
+        @if (isAdmin)
+        {
+            <div class="container admin-nav">
+                管理：
+                <a asp-controller="Movie" asp-action="Manage">電影管理</a>
+                <a asp-controller="Movie" asp-action="Sessions">場次管理</a>
+                <a asp-controller="Movie" asp-action="Members">會員管理</a>
+                <a asp-controller="Movie" asp-action="AdminBookings">訂單管理</a>
+                <a asp-controller="Movie" asp-action="Reports">營收報表</a>
+            </div>
+        }
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            電影資料來源：TMDB（This product uses the TMDB API but is not endorsed or certified by TMDB.）<br />&copy; 2026 - MovieBookingWeb - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

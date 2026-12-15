@@ -1,0 +1,128 @@
+﻿@model MovieBookingWeb.Models.BookViewModel
+
+@{
+    ViewData["Title"] = "購票";
+    var sessions = Model.Sessions.Select(s => new
+    {
+        id = s.SessionID,
+        date = s.StartTime.ToString("yyyy-MM-dd"),
+        region = s.Region,
+        cinema = s.CinemaName,
+        label = $"{s.StartTime:HH:mm}　{s.TheaterName}（{s.HallType}）　NT$ {s.TicketBasePrice:N0}"
+    });
+}
+
+@if (TempData["AgeError"] != null)
+{
+    <div class="alert alert-warning">@TempData["AgeError"]</div>
+}
+
+<div class="book-page">
+
+    <div class="book-movie">
+        <div class="poster">
+            <span>@(Model.Movie?.Title ?? "請選擇電影")</span>
+            @if (Model.Movie != null)
+            {
+                <img src="@Model.Movie.PosterURL" alt="@Model.Movie.Title" onerror="this.remove()" />
+            }
+        </div>
+        @if (Model.Movie != null)
+        {
+            <h2>@Model.Movie.Title</h2>
+            <p>🕒 @Model.Movie.Duration 分鐘</p>
+        }
+    </div>
+
+    <div class="book-form">
+        <select id="movie" class="form-select" aria-label="電影">
+            <option value="">請選擇電影</option>
+            @foreach (var movie in Model.Movies)
+            {
+                <option value="@movie.MovieID" selected="@(movie.MovieID == Model.Movie?.MovieID)">@movie.Title</option>
+            }
+        </select>
+
+        <select id="date" class="form-select" aria-label="日期" disabled></select>
+        <select id="region" class="form-select" aria-label="地區" disabled></select>
+        <select id="cinema" class="form-select" aria-label="影城" disabled></select>
+        <select id="session" class="form-select" aria-label="場次" disabled></select>
+
+        <select id="count" class="form-select" aria-label="座位數">
+            <option value="">請選擇座位數</option>
+            @for (int i = 1; i <= 6; i++)
+            {
+                <option value="@i">@i 張</option>
+            }
+        </select>
+
+        @if (Model.Movie != null && Model.Sessions.Count == 0)
+        {
+            <p class="text-danger">這部電影目前沒有可訂票的場次。</p>
+        }
+
+        <button type="button" id="go" class="btn btn-ticket" disabled>前往訂票</button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const sessions = @Json.Serialize(sessions);
+    const preselected = sessions.find(s => s.id === @(Model.SelectedSessionID ?? 0));
+    const el = id => document.getElementById(id);
+
+    function fill(select, placeholder, options) {
+        select.replaceChildren(new Option(placeholder, ""),
+            ...options.map(([value, text]) => new Option(text, value)));
+        select.disabled = options.length === 0;
+    }
+    const unique = values => [...new Set(values)].map(v => [v, v]);
+    const byDate = () => sessions.filter(s => s.date === el("date").value);
+    const byRegion = () => byDate().filter(s => s.region === el("region").value);
+
+    function updateRegions() {
+        fill(el("region"), "請選擇地區", unique(byDate().map(s => s.region)));
+        updateCinemas();
+    }
+
+    function updateCinemas() {
+        fill(el("cinema"), "請選擇影城", unique(byRegion().map(s => s.cinema)));
+        updateSessions();
+    }
+    function updateSessions() {
+        fill(el("session"), "請選擇場次",
+            byRegion().filter(s => s.cinema === el("cinema").value).map(s => [s.id, s.label]));
+        updateButton();
+    }
+    function updateButton() {
+        el("go").disabled = !(el("session").value && el("count").value);
+    }
+
+    el("movie").addEventListener("change", e => {
+        location.href = "/Movie/Book/" + e.target.value;
+    });
+    el("date").addEventListener("change", updateRegions);
+    el("region").addEventListener("change", updateCinemas);
+    el("cinema").addEventListener("change", updateSessions);
+    el("session").addEventListener("change", updateButton);
+    el("count").addEventListener("change", updateButton);
+    el("go").addEventListener("click", () => {
+        location.href = `/Movie/SeatSelection/${el("session").value}?count=${el("count").value}`;
+    });
+
+    fill(el("date"), "請選擇日期", unique(sessions.map(s => s.date)));
+    updateRegions();
+
+    // 從電影詳情頁帶入場次
+    if (preselected) {
+        el("date").value = preselected.date;
+        updateRegions();
+        el("region").value = preselected.region;
+        updateCinemas();
+        el("cinema").value = preselected.cinema;
+        updateSessions();
+        el("session").value = preselected.id;
+        updateButton();
+    }
+</script>
+}

@@ -1,0 +1,109 @@
+
+@model List<MovieBookingWeb.Models.AdminBookingDetailViewModel>
+
+@{
+    ViewData["Title"] = "訂單詳細資料";
+    var first = Model.First();
+
+    // 開演前才能取消（與資料庫的規則一致）
+    bool canCancel = DateTime.Now < first.StartTime;
+}
+
+<h2 class="mb-4">訂單詳細資料</h2>
+
+@if (TempData["AdminCancelSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["AdminCancelSuccess"]</div>
+}
+
+@if (TempData["AdminCancelError"] != null)
+{
+    <div class="alert alert-danger">@TempData["AdminCancelError"]</div>
+}
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">訂單基本資料</h5>
+    </div>
+
+    <div class="card-body">
+        <p><strong>訂單編號：</strong>@first.BookingCode</p>
+        <p><strong>會員姓名：</strong>@first.MemberName</p>
+        <p><strong>會員 Email：</strong>@first.MemberEmail</p>
+        <p><strong>電影名稱：</strong>@first.MovieTitle</p>
+        <p><strong>場次時間：</strong>@first.StartTime.ToString("yyyy-MM-dd HH:mm")</p>
+    </div>
+</div>
+
+<h4 class="mb-3">電影票明細</h4>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>票券號碼</th>
+                <th>座位</th>
+                <th>票種</th>
+                <th>價格</th>
+                <th>票券狀態</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var ticket in Model)
+            {
+                <tr>
+                    <td>@ticket.TicketNumber</td>
+                    <td>@ticket.SeatName</td>
+                    <td>@ticket.TicketTypeName</td>
+                    <td>$@ticket.Price.ToString("N0")</td>
+                    <td>
+                        @if (ticket.TicketStatus == "Active")
+                        {
+                            <span class="badge bg-success">有效</span>
+                        }
+                        else if (ticket.TicketStatus == "Cancelled")
+                        {
+                            <span class="badge bg-secondary">已取消</span>
+                        }
+                        else
+                        {
+                            @ticket.TicketStatus
+                        }
+                    </td>
+                    <td>
+                        @if (ticket.TicketStatus != "Active")
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                        else if (canCancel)
+                        {
+                            <form asp-controller="Movie" asp-action="AdminCancelSeat" method="post"
+                                  class="d-flex gap-2"
+                                  onsubmit="return confirm('確定要取消座位 @ticket.SeatName 嗎？');">
+                                <input type="hidden" name="bookingID" value="@ticket.BookingID" />
+                                <input type="hidden" name="bookingSeatID" value="@ticket.BookingSeatID" />
+                                <input type="text" name="reason" maxlength="100"
+                                       class="form-control form-control-sm" placeholder="取消原因（選填）" />
+                                <button type="submit" class="btn btn-sm btn-danger text-nowrap">取消此座位</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted small">電影已開演，不可取消</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-3">
+    <a asp-controller="Movie"
+       asp-action="AdminBookings"
+       class="btn btn-secondary">
+        返回訂單管理
+    </a>
+</div>

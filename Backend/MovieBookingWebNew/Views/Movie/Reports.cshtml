@@ -1,0 +1,52 @@
+@model List<(string Title, System.Data.DataTable Data)>
+
+@{
+    ViewData["Title"] = "營收報表";
+    var summary = (System.Data.DataRow)ViewBag.Summary;
+    string Format(object value) => value is decimal or int ? $"{value:N0}" : $"{value}";
+}
+
+<h1>營收報表</h1>
+<p class="text-muted">只計算有效票券（已取消的不算）。</p>
+
+<div class="report-summary">
+    <div><span>訂單數</span><strong>@Format(summary["Orders"])</strong></div>
+    <div><span>售票數</span><strong>@Format(summary["Tickets"])</strong></div>
+    <div><span>總營收</span><strong>NT$ @Format(summary["Revenue"])</strong></div>
+</div>
+
+@foreach (var (title, data) in Model)
+{
+    <h2 class="h4 mt-4">@title</h2>
+
+    @if (data.Rows.Count == 0)
+    {
+        <p>目前沒有資料。</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-striped">
+                <thead>
+                    <tr>
+                        @foreach (System.Data.DataColumn column in data.Columns)
+                        {
+                            <th>@column.ColumnName</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in data.Rows)
+                    {
+                        <tr>
+                            @foreach (var value in row.ItemArray)
+                            {
+                                <td>@Format(value!)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

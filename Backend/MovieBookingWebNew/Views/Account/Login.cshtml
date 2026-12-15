@@ -1,0 +1,66 @@
+﻿
+@model MovieBookingWeb.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "會員登入";
+}
+
+<div class="container mt-4">
+    <h2>會員登入</h2>
+
+    <hr />
+
+    @if (TempData["RegisterSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["RegisterSuccess"]
+        </div>
+    }
+
+    <form asp-controller="Account"
+          asp-action="Login"
+          asp-route-returnUrl="@Context.Request.Query["returnUrl"]"
+          method="post">
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">
+                電子郵件
+            </label>
+
+            <input asp-for="Email" class="form-control" />
+
+            <span asp-validation-for="Email"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">
+                密碼
+            </label>
+
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control" />
+
+            <span asp-validation-for="Password"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            登入
+        </button>
+
+        <a asp-controller="Account"
+           asp-action="Register"
+           class="btn btn-outline-secondary">
+            註冊會員
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

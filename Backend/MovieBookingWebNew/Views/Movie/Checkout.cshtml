@@ -1,0 +1,87 @@
+﻿@model MovieBookingWeb.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "付款";
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+    string currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="checkout-page">
+
+    <p class="seat-session-info">
+        @Model.MovieTitle　@Model.Session.CinemaName @Model.Session.TheaterName　@Model.Session.StartTime.ToString("yyyy-MM-dd HH:mm")<br />
+        座位：@string.Join("、", Model.Seats.Select(s => s.RowLabel + s.SeatNumber))
+    </p>
+
+    @if (TempData["PayError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["PayError"]</div>
+    }
+
+    <form asp-action="CreateBooking" method="post" id="pay-form">
+        <input type="hidden" name="SessionID" value="@Model.Session.SessionID" />
+        <input type="hidden" name="returnUrl" value="@currentUrl" />
+        @foreach (var seat in Model.Seats)
+        {
+            <input type="hidden" name="SeatIDs" value="@seat.SeatID" />
+        }
+
+        <h2>選擇票種</h2>
+        @foreach (var seat in Model.Seats)
+        {
+            <div class="seat-ticket">
+                <label for="type-@seat.SeatID">@seat.RowLabel@seat.SeatNumber</label>
+                <select id="type-@seat.SeatID" name="TicketTypeIDs" class="form-select w-auto">
+                    @foreach (var type in Model.TicketTypes)
+                    {
+                        <option value="@type.TicketTypeID" data-name="@type.TypeName"
+                                data-price="@Math.Round(Model.Session.TicketBasePrice * type.DiscountRate, 2, MidpointRounding.AwayFromZero).ToString(invariant)">
+                            @type.TypeName（$@((Model.Session.TicketBasePrice * type.DiscountRate).ToString("N0"))）
+                        </option>
+                    }
+                </select>
+            </div>
+        }
+
+        <h2>付款方式</h2>
+        <p>臨櫃付款：訂票後請至影城櫃台取票並付款。</p>
+
+        <table class="pay-summary"><tbody></tbody></table>
+
+        <button type="submit" class="btn btn-ticket">確認訂票</button>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    const selects = [...document.querySelectorAll("select[name=TicketTypeIDs]")];
+    const money = value => "$ " + value.toLocaleString("en-US");
+
+    function row(name, quantity, amount) {
+        const tr = document.createElement("tr");
+        [name, quantity, money(amount)].forEach(text => tr.insertCell().textContent = text);
+        tr.cells[2].className = "amount";
+        return tr;
+    }
+
+    // 依票種彙總張數與金額
+    function update() {
+        const groups = new Map();
+        let total = 0;
+        selects.forEach(select => {
+            const { name, price } = select.selectedOptions[0].dataset;
+            const group = groups.get(name) ?? { count: 0, sum: 0 };
+            group.count++;
+            group.sum += Number(price);
+            total += Number(price);
+            groups.set(name, group);
+        });
+        document.querySelector(".pay-summary tbody").replaceChildren(
+            ...[...groups].map(([name, g]) => row(name, "×" + g.count, g.sum)),
+            row("總計", "", total));
+    }
+
+    selects.forEach(select => select.addEventListener("change", update));
+    update();
+</script>
+}

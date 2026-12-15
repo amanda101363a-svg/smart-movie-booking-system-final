@@ -1,0 +1,85 @@
+﻿
+@model List<MovieBookingWeb.Models.BookingListItem>
+
+@{
+    ViewData["Title"] = "票匣";
+}
+
+<div class="container mt-4">
+
+    <h2>票匣</h2>
+
+    <p>查看您的電影訂票紀錄。</p>
+
+    <hr />
+
+    @if (Model.Count > 0)
+    {
+        <table class="table table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th>訂單編號</th>
+                    <th>電影</th>
+                    <th>影城</th>
+                    <th>影廳</th>
+                    <th>放映時間</th>
+                    <th>訂票時間</th>
+                    <th>總金額</th>
+                    <th>訂單狀態</th>
+                    <th>詳細資訊</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    <tr>
+                        <td>@booking.BookingCode</td>
+                        <td>@booking.MovieTitle</td>
+                        <td>@booking.CinemaName</td>
+                        <td>@booking.TheaterName</td>
+                        <td>@booking.StartTime.ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>@booking.BookingDate.ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>NT$ @booking.TotalAmount.ToString("N0")</td>
+                        <td>
+                            @if (booking.Status == "Confirmed")
+                            {
+                                <span class="badge bg-success">訂票成功</span>
+                            }
+                            else if (booking.Status == "PartiallyCancelled")
+                            {
+                                <span class="badge bg-warning text-dark">部分取消</span>
+                            }
+                            else if (booking.Status == "Cancelled")
+                            {
+                                <span class="badge bg-secondary">已取消</span>
+                            }
+                            else
+                            {
+                                <span>@booking.Status</span>
+                            }
+                        </td>
+                        <td>
+                            <a asp-controller="Movie"
+                               asp-action="BookingSuccess"
+                               asp-route-id="@booking.BookingID">
+                                查看
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>目前沒有任何訂單紀錄。</p>
+    }
+
+    <a asp-controller="Movie"
+       asp-action="Index"
+       class="btn btn-primary">
+        返回電影列表
+    </a>
+
+</div>

@@ -1,0 +1,85 @@
+@model MovieBookingWeb.Models.EditSessionViewModel
+
+@{
+    ViewData["Title"] = "修改場次";
+}
+
+<h2>修改場次</h2>
+
+<form asp-controller="Movie" asp-action="EditSession" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="SessionID" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="MovieID" class="form-label">電影</label>
+        <select asp-for="MovieID" asp-items="ViewBag.Movies" class="form-select"></select>
+        <span asp-validation-for="MovieID" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="CinemaID" class="form-label">影城</label>
+        <select asp-for="CinemaID" asp-items="ViewBag.Cinemas" class="form-select"
+                id="cinemaSelect"></select>
+        <span asp-validation-for="CinemaID" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TheaterID" class="form-label">影廳</label>
+        <select asp-for="TheaterID" asp-items="ViewBag.Theaters" class="form-select"
+                id="theaterSelect"></select>
+        <span asp-validation-for="TheaterID" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="StartTime" class="form-label">開演時間</label>
+        <input asp-for="StartTime" type="datetime-local" class="form-control" />
+        <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TicketBasePrice" class="form-label">基本票價</label>
+        <input asp-for="TicketBasePrice" type="number" class="form-control"
+               min="1" max="10000" step="0.01" />
+        <span asp-validation-for="TicketBasePrice" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">儲存修改</button>
+    <a asp-controller="Movie" asp-action="Sessions" class="btn btn-secondary">返回</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const cinemaSelect = document.getElementById("cinemaSelect");
+        const theaterSelect = document.getElementById("theaterSelect");
+
+        // 換影城時重新載入該影城的影廳
+        cinemaSelect.addEventListener("change", async function () {
+            theaterSelect.innerHTML = '<option value="">請選擇影廳</option>';
+            theaterSelect.disabled = true;
+
+            if (!this.value) {
+                return;
+            }
+
+            const response = await fetch(`/Movie/GetTheaters?cinemaID=${this.value}`);
+
+            if (!response.ok) {
+                alert("無法取得影廳資料，請稍後再試。");
+                return;
+            }
+
+            (await response.json()).forEach(theater => {
+                const option = document.createElement("option");
+                option.value = theater.theaterID;
+                option.textContent = theater.theaterName;
+                theaterSelect.appendChild(option);
+            });
+
+            theaterSelect.disabled = false;
+        });
+    </script>
+}

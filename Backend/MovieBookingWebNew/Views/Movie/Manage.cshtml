@@ -1,0 +1,101 @@
+
+@model List<MovieBookingWeb.Models.Movie>
+
+@{
+    ViewData["Title"] = "電影管理";
+}
+
+<h2 class="mb-4">電影管理</h2>
+
+@if (TempData["MovieSuccess"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["MovieSuccess"]
+    </div>
+}
+
+
+<div class="mb-3">
+    <a asp-controller="Movie"
+       asp-action="CreateMovie"
+       class="btn btn-primary">
+        + 新增電影
+    </a>
+
+    <a asp-controller="Movie"
+       asp-action="Index"
+       class="btn btn-secondary">
+        返回電影列表
+    </a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>目前沒有電影資料。</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>電影名稱</th>
+                <th>分級</th>
+                <th>片長</th>
+                <th>上映日期</th>
+                <th>上架狀態</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var movie in Model)
+            {
+                <tr>
+                    <td>@movie.Title</td>
+                    <td>@movie.Rating</td>
+                    <td>@movie.Duration 分鐘</td>
+                    <td>@movie.ReleaseDate.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (movie.IsPublished)
+                        {
+                            <span class="text-success">已上架</span>
+                        }
+                        else
+                        {
+                            <span class="text-danger">已下架</span>
+                        }
+                    </td>
+                    
+                    <td>
+                        <a asp-controller="Movie"
+                        asp-action="EditMovie"
+                        asp-route-id="@movie.MovieID"
+                        class="btn btn-sm btn-warning">
+                            編輯
+                        </a>
+
+                        <form asp-controller="Movie"
+                            asp-action="ToggleMoviePublished"
+                            asp-route-id="@movie.MovieID"
+                            method="post"
+                            class="d-inline">
+
+                            @Html.AntiForgeryToken()
+
+                            @if (movie.IsPublished)
+                            {
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    下架
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    重新上架
+                                </button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

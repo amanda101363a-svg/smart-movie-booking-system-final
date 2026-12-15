@@ -1,0 +1,100 @@
+
+@model List<MovieBookingWeb.Models.MemberManagementViewModel>
+
+@{
+    ViewData["Title"] = "會員管理";
+}
+
+<h2 class="mb-4">會員管理</h2>
+
+@if (TempData["MemberSuccess"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["MemberSuccess"]
+    </div>
+}
+
+@if (TempData["MemberError"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["MemberError"]
+    </div>
+}
+
+<div class="mb-3">
+    <a asp-controller="Movie"
+       asp-action="Manage"
+       class="btn btn-secondary">
+        返回電影管理
+    </a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p>目前沒有會員資料。</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>會員編號</th>
+                <th>姓名</th>
+                <th>電話</th>
+                <th>Email</th>
+                <th>角色</th>
+                <th>註冊日期</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var member in Model)
+            {
+                <tr>
+                    <td>@member.MemberID</td>
+                    <td>@member.Name</td>
+                    <td>@member.Phone</td>
+                    <td>@member.Email</td>
+                    <td>
+                        @if (member.Role == "Admin")
+                        {
+                            <span class="text-primary">管理員</span>
+                        }
+                        else
+                        {
+                            <span>一般會員</span>
+                        }
+                    </td>
+                    <td>@member.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td>
+                        <form asp-controller="Movie"
+                            asp-action="ChangeMemberRole"
+                            asp-route-id="@member.MemberID"
+                            method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            @if (member.Role == "User")
+                            {
+                                <input type="hidden" name="role" value="Admin" />
+
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    設為管理員
+                                </button>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="role" value="User" />
+
+                                <button type="submit" class="btn btn-sm btn-warning">
+                                    降為一般會員
+                                </button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

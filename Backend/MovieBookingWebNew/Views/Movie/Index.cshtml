@@ -1,0 +1,44 @@
+﻿@model List<MovieBookingWeb.Models.Movie>
+
+@{
+    ViewData["Title"] = "電影資訊";
+    string tab = ViewBag.Tab;
+    string? keyword = ViewBag.Keyword;
+    var tabs = new[] { ("now", "現正熱映"), ("soon", "即將上映") };
+}
+
+<nav class="home-tabs">
+    @foreach (var (key, label) in tabs)
+    {
+        <a asp-action="Index" asp-route-tab="@key"
+           class="@(keyword == null && tab == key ? "active" : null)">@label</a>
+    }
+</nav>
+
+@if (keyword != null)
+{
+    <p>「@keyword」的搜尋結果：@Model.Count 部電影</p>
+}
+
+@if (Model.Count == 0)
+{
+    <p>目前沒有符合的電影。</p>
+}
+
+@if (Model.Count > 0)
+{
+    <div class="movie-grid">
+        @foreach (var movie in Model)
+        {
+            <div class="movie-tile">
+                <a asp-action="Details" asp-route-id="@movie.MovieID" class="poster">
+                    <span>@movie.Title</span>
+                    <img src="@movie.PosterURL" alt="@movie.Title" onerror="this.remove()" />
+                </a>
+                <div class="movie-tile-title">@movie.Title</div>
+                <div class="movie-tile-meta">@movie.Rating，@movie.Duration 分鐘@(movie.ReleaseDate > DateTime.Today ? "，" + movie.ReleaseDate.ToString("MM'/'dd") + " 上映" : "")</div>
+                <a asp-action="Book" asp-route-id="@movie.MovieID" class="btn btn-sm btn-outline-navy">訂票</a>
+            </div>
+        }
+    </div>
+}

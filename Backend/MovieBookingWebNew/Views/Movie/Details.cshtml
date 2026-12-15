@@ -1,0 +1,101 @@
+﻿
+@model MovieBookingWeb.Models.MovieDetailsViewModel
+
+@{
+    ViewData["Title"] = "電影詳細資訊";
+}
+
+<div class="movie-detail">
+
+    <h1>@Model.Movie.Title</h1>
+
+    <div class="movie-detail-content">
+
+        <div class="movie-detail-poster">
+            <img src="@Model.Movie.PosterURL"
+                 alt="@Model.Movie.Title" />
+        </div>
+
+        <div class="movie-detail-info">
+
+            <span class="movie-rating">
+                @Model.Movie.Rating
+            </span>
+
+            <p>
+                <strong>電影片長：</strong>
+                @Model.Movie.Duration 分鐘
+            </p>
+
+            <p>
+                <strong>上映日期：</strong>
+                @Model.Movie.ReleaseDate.ToString("yyyy-MM-dd")
+            </p>
+
+            <h3>電影介紹</h3>
+
+            <p>@Model.Movie.Description</p>
+
+            <a href="/Movie" class="btn btn-secondary">
+                返回電影清單
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="movie-sessions">
+
+        <h2>放映場次</h2>
+        <p>以下為最近 12 場。<a asp-controller="Movie" asp-action="Book" asp-route-id="@Model.Movie.MovieID">依日期、地區、影城查詢全部場次</a></p>
+
+        @if (Model.MovieSessions.Count == 0)
+        {
+            <p>目前沒有可選擇的放映場次。</p>
+        }
+        else
+        {
+            <div class="session-list">
+
+                @foreach (var session in Model.MovieSessions.Where(s => s.StartTime > DateTime.Now).Take(12))
+                {
+                    <div class="session-card">
+
+                        <h3>@session.CinemaName</h3>
+
+                        <p>@session.CinemaAddress</p>
+
+                        <p>
+                            <strong>影廳：</strong>
+                            @session.TheaterName（@session.HallType）
+                        </p>
+
+                        <p>
+                            <strong>放映時間：</strong>
+                            @session.StartTime.ToString("yyyy-MM-dd HH:mm")
+                        </p>
+
+                        <p>
+                            <strong>票價：</strong>
+                            NT$ @session.TicketBasePrice.ToString("N0")
+                        </p>
+                        <a asp-controller="Movie"
+                        asp-action="Book"
+                        asp-route-id="@Model.Movie.MovieID"
+                        asp-route-sessionID="@session.SessionID"
+                        class="btn btn-primary">
+                            訂票
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+
+
+
+</div>

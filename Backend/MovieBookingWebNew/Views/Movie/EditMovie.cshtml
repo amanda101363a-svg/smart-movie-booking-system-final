@@ -1,0 +1,79 @@
+
+@model MovieBookingWeb.Models.EditMovieViewModel
+
+@{
+    ViewData["Title"] = "編輯電影";
+}
+
+<h2 class="mb-4">編輯電影</h2>
+
+<form asp-controller="Movie"
+      asp-action="EditMovie"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="MovieID" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">電影名稱</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Rating" class="form-label">電影分級</label>
+        <select asp-for="Rating" class="form-select">
+            <option value="">請選擇分級</option>
+            <option value="普遍級">普遍級</option>
+            <option value="保護級">保護級</option>
+            <option value="輔導十二歲級">輔導十二歲級</option>
+            <option value="輔導十五歲級">輔導十五歲級</option>
+            <option value="限制級">限制級</option>
+        </select>
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Duration" class="form-label">電影片長（分鐘）</label>
+        <input asp-for="Duration" type="number" class="form-control" />
+        <span asp-validation-for="Duration" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ReleaseDate" class="form-label">上映日期</label>
+        <input asp-for="ReleaseDate" type="date" class="form-control" />
+        <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PosterURL" class="form-label">海報網址</label>
+        <input asp-for="PosterURL" class="form-control" />
+        <span asp-validation-for="PosterURL" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">電影簡介</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        儲存修改
+    </button>
+
+    <a asp-controller="Movie"
+       asp-action="Manage"
+       class="btn btn-secondary">
+        返回管理頁面
+    </a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

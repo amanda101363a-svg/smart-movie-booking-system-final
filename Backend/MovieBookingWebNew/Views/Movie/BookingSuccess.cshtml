@@ -1,0 +1,133 @@
+﻿@model MovieBookingWeb.Models.BookingSuccessViewModel
+
+@{
+    ViewData["Title"] = "訂票成功";
+}
+
+<div class="container mt-4">
+    <h2>訂票成功！</h2>
+    <p>您的電影票已成功訂購，以下是訂單資訊。</p>
+
+    <hr />
+
+    <h4>訂單資訊</h4>
+    <p><strong>訂單編號：</strong>@Model.BookingCode</p>
+    <p>
+        <strong>訂單狀態：</strong>
+        @if (Model.Status == "Confirmed")
+        {
+            <span class="badge bg-success">訂票成功</span>
+        }
+        else if (Model.Status == "PartiallyCancelled")
+        {
+            <span class="badge bg-warning text-dark">部分取消</span>
+        }
+        else if (Model.Status == "Cancelled")
+        {
+            <span class="badge bg-secondary">已取消</span>
+        }
+        else
+        {
+            <span>@Model.Status</span>
+        }
+    </p>
+    <p><strong>付款方式：</strong>臨櫃付款（請至影城櫃台取票並付款）</p>
+    <p><strong>電影：</strong>@Model.MovieTitle</p>
+    <p><strong>影城：</strong>@Model.CinemaName</p>
+    <p><strong>地址：</strong>@Model.CinemaAddress</p>
+    <p><strong>影廳：</strong>@Model.TheaterName</p>
+    <p><strong>放映時間：</strong>@Model.StartTime.ToString("yyyy/MM/dd HH:mm")</p>
+
+    <hr />
+
+
+    @if (TempData["CancelError"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["CancelError"]
+        </div>
+    }
+
+    @if (TempData["CancelSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["CancelSuccess"]
+        </div>
+    }
+
+    <h4>電影票明細</h4>
+
+    @if (Model.Tickets.Count > 0)
+    {
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>座位</th>
+                    <th>票種</th>
+                    <th>票價</th>
+                    <th>票券狀態</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ticket in Model.Tickets)
+                {
+                   <tr>
+                    <td>@ticket.RowLabel 排 @ticket.SeatNumber 號</td>
+                    <td>@ticket.TicketTypeName</td>
+                    <td>@ticket.Price.ToString("C0")</td>
+
+                    <td>
+                        @if (ticket.TicketStatus == "Active")
+                        {
+                            <span class="badge bg-success">有效</span>
+                        }
+                        else if (ticket.TicketStatus == "Cancelled")
+                        {
+                            <span class="badge bg-secondary">已取消</span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (ticket.TicketStatus == "Active")
+                        {
+                            <form asp-controller="Movie"
+                                asp-action="CancelBookingSeat"
+                                method="post"
+                                onsubmit="return confirm('確定要取消這張電影票嗎？');">
+
+                                <input type="hidden"
+                                    name="bookingID"
+                                    value="@Model.BookingID" />
+
+                                <input type="hidden"
+                                    name="bookingSeatID"
+                                    value="@ticket.BookingSeatID" />
+
+                                <button type="submit"
+                                        class="btn btn-danger btn-sm">
+                                    取消票券
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>目前沒有有效的電影票。</p>
+    }
+
+    <h4>總金額：@Model.TotalAmount.ToString("C0")</h4>
+
+    <a asp-controller="Movie" asp-action="Index" class="btn btn-primary">
+        返回電影列表
+    </a>
+</div>

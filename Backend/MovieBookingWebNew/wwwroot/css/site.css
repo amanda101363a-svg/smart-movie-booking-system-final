@@ -1,0 +1,307 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 0;
+}
+
+.footer { position: static !important; white-space: normal !important; line-height: 1.8 !important; padding: 12px 0; }
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+
+
+
+/* ===== 電影資訊頁 ===== */
+
+.movie-page {
+    padding: 30px 0;
+}
+
+.movie-page h1 {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.movie-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.movie-card {
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.movie-poster {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    display: block;
+    background-color: #eeeeee;
+}
+
+.movie-info {
+    padding: 18px;
+}
+
+.movie-info h2 {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.movie-rating {
+    display: inline-block;
+    background-color: #e8eefc;
+    color: #3156a3;
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.movie-info p {
+    margin-bottom: 8px;
+    color: #555555;
+    line-height: 1.6;
+}
+
+.movie-description {
+    margin-top: 12px;
+}
+
+
+/* ===== 電影詳細資訊頁 ===== */
+
+.movie-detail {
+    padding: 35px 0;
+}
+
+.movie-detail h1 {
+    font-size: 32px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.movie-detail-content {
+    display: flex;
+    gap: 35px;
+    align-items: flex-start;
+    background-color: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.movie-detail-poster {
+    flex: 0 0 280px;
+}
+
+.movie-detail-poster img {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+    background-color: #eeeeee;
+}
+
+.movie-detail-info {
+    flex: 1;
+}
+
+.movie-detail-info p {
+    font-size: 16px;
+    line-height: 1.8;
+    margin-top: 12px;
+}
+
+.movie-detail-info h3 {
+    margin-top: 25px;
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .movie-detail-content {
+        flex-direction: column;
+    }
+
+    .movie-detail-poster {
+        flex: auto;
+        width: 100%;
+        max-width: 280px;
+    }
+}
+
+
+
+/* ===== 電影放映場次 ===== */
+
+.movie-sessions {
+    margin-top: 35px;
+}
+
+.movie-sessions h2 {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.session-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.session-card {
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.session-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.session-card h3 {
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.session-card p {
+    line-height: 1.7;
+    margin-bottom: 10px;
+    color: #555;
+}
+
+
+/* ===== 共用：深藍線框按鈕 ===== */
+.btn-outline-navy { --navy: #1f3a6e; color: var(--navy); border: 1.5px solid var(--navy); background: white; }
+.btn-outline-navy:hover { color: white; background: var(--navy); }
+.btn-outline-navy:disabled { color: var(--navy); border-color: var(--navy); }
+
+/* ===== 頁首 ===== */
+.site-header { background: #121a2e; color: #e8ebf2; margin-bottom: 24px; padding: 12px 0; }
+.site-header-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
+.member-link { display: flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 600; }
+.site-nav { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.nav-text { color: #c9cfdd; text-decoration: none; background: none; border: 0; padding: 4px 0; }
+.nav-text:hover { color: #fff; }
+.brand { font-size: 20px; }
+.brand::before { content: ""; width: 8px; height: 24px; background: #f2b33d; }
+.site-header a:focus-visible, .site-header button:focus-visible { outline: 2px solid #f2b33d; outline-offset: 3px; }
+.site-search input { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 12px center / 16px; padding-left: 36px; border: 0; }
+.btn-ticket, .btn-ticket:disabled { background: #f2b33d; border-color: #f2b33d; color: #121a2e; font-weight: 600; }
+.btn-ticket:hover, .btn-ticket:active { background: #e0a025 !important; border-color: #e0a025 !important; color: #121a2e !important; }
+.site-search { justify-self: end; width: 100%; max-width: 260px; }
+.admin-nav { display: flex; gap: 16px; margin-top: 10px; font-size: 14px; flex-wrap: wrap; }
+.admin-nav a { color: #c9cfdd; }
+@media (max-width: 768px) {
+    .site-header-row { grid-template-columns: 1fr; justify-items: center; }
+    .site-search { justify-self: center; }
+}
+
+/* ===== 首頁分頁與電影格 ===== */
+.home-tabs { display: flex; gap: 32px; border-bottom: 1px solid #e3e6ee; margin-bottom: 32px; }
+.home-tabs a { padding: 8px 0; font-size: 18px; color: #667085; text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.home-tabs a.active { color: #121a2e; font-weight: 600; border-bottom-color: #f2b33d; }
+.movie-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 24px; }
+@media (max-width: 768px) { .movie-grid { grid-template-columns: repeat(2, 1fr); } .home-tabs { gap: 24px; } }
+.movie-tile { display: flex; flex-direction: column; gap: 4px; }
+.movie-tile .btn { align-self: flex-start; margin-top: 8px; padding-inline: 20px; }
+.movie-tile-meta { font-size: 13px; color: #667085; }
+.poster { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 2 / 3;
+    background: #eef2f9; border-radius: 8px; color: #1f3a6e; text-decoration: none; overflow: hidden; }
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.movie-tile-title { font-weight: 600; margin-top: 8px; }
+
+/* ===== 購票畫面 ===== */
+.book-page { display: flex; gap: 60px; justify-content: center; flex-wrap: wrap; padding: 20px 0; }
+.book-movie { width: 200px; }
+.book-movie h2 { font-size: 22px; margin-top: 12px; }
+.book-form { width: min(380px, 100%); display: flex; flex-direction: column; gap: 16px; }
+.book-form button { align-self: center; padding-inline: 32px; }
+
+/* ===== 選位畫面 ===== */
+.seat-selection-page, .checkout-page, .profile-page { max-width: 680px; margin: 0 auto; }
+.seat-session-info { color: #555; text-align: center; }
+.screen { width: 70%; margin: 0 auto 24px; padding: 6px; text-align: center; border-bottom: 3px solid #1f3a6e; letter-spacing: 3px; }
+.seat-map { display: flex; flex-direction: column; gap: 12px; align-items: safe center; margin-bottom: 28px; overflow-x: auto; }
+.seat-row { display: flex; gap: 12px; align-items: center; }
+.row-label { width: 28px; flex: none; font-size: 18px; color: #1f3a6e; }
+.seat { position: relative; width: 36px; flex: none; height: 36px; display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #1f3a6e; color: #1f3a6e; }
+.seat input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seat input:disabled { cursor: default; }
+.seat:has(input:checked) { background: #1f3a6e; color: white; }
+.seat:has(input:focus-visible) { outline: 3px solid #258cfb; }
+.seat.sold { color: #999; border-color: #999; background: repeating-linear-gradient(45deg, #fff 0 4px, #bbb 4px 6px); }
+.seat.aisle-after { margin-right: 22px; }
+.seat.wheelchair { border-style: dashed; }
+.seat-footer { display: flex; justify-content: space-between; align-items: center; }
+
+/* ===== 付款畫面 ===== */
+.checkout-page h2 { font-size: 22px; margin-top: 20px; }
+.seat-ticket { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.seat-ticket label { width: 48px; }
+.pay-summary { width: 100%; margin: 16px 0; border-top: 2px dashed #1f3a6e; }
+.pay-summary td { padding: 6px 0; }
+.pay-summary .amount { text-align: right; }
+
+/* ===== 會員資料 ===== */
+.profile-body { display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; margin-top: 16px; }
+.profile-body form { flex: 1; min-width: 260px; }
+.avatar { border: 1.5px solid #1f3a6e; color: #1f3a6e; padding: 12px; }
+
+/* ===== 營收報表 ===== */
+.report-summary { display: flex; gap: 16px; flex-wrap: wrap; }
+.report-summary div { border: 1.5px solid #1f3a6e; padding: 12px 24px; color: #1f3a6e; }
+.report-summary span { display: block; font-size: 13px; }
+.report-summary strong { font-size: 26px; }
+
+
+/* ===== AI 助理 ===== */
+.assistant-page { max-width: 720px; margin: 0 auto; }
+.assistant-examples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.assistant-form { display: flex; gap: 8px; margin-bottom: 16px; }
+.assistant-form button { white-space: nowrap; }
+.assistant-answer { white-space: pre-wrap; border: 1.5px solid #1f3a6e; padding: 16px; margin-bottom: 12px; }
+.assistant-movie { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd; }

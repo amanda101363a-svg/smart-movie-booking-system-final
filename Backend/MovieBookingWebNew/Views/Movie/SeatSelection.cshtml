@@ -1,0 +1,72 @@
+﻿@model MovieBookingWeb.Models.SeatSelectionViewModel
+
+@{
+    ViewData["Title"] = "選擇座位";
+    int.TryParse(Context.Request.Query["count"], out int count);
+    count = Math.Clamp(count, 1, 6);
+}
+
+<div class="seat-selection-page">
+
+    <p class="seat-session-info">
+        @Model.Session.CinemaName　@Model.Session.TheaterName（@Model.Session.HallType）　@Model.Session.StartTime.ToString("yyyy-MM-dd HH:mm")
+    </p>
+
+    @if (TempData["SeatError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["SeatError"]</div>
+    }
+
+    <div class="screen">螢幕 SCREEN</div>
+
+    <form asp-action="Checkout" method="get" id="seat-form">
+        <input type="hidden" name="sessionID" value="@Model.Session.SessionID" />
+
+        <div class="seat-map">
+            @foreach (var row in Model.Seats.GroupBy(s => s.RowLabel))
+            {
+                <div class="seat-row">
+                    <span class="row-label">@row.Key</span>
+                    @foreach (var seat in row)
+                    {
+                        <label class="seat @(seat.IsAvailable ? "available" : "sold") @(seat.SeatType == "Wheelchair" ? "wheelchair" : null) @(seat.AisleAfter ? "aisle-after" : null)"
+                               title="@seat.RowLabel@seat.SeatNumber@(seat.SeatType == "Wheelchair" ? " 無障礙座位" : "")">
+                            <input type="checkbox" name="seatIDs" value="@seat.SeatID"
+                                   disabled="@(!seat.IsAvailable)"
+                                   aria-label="@seat.RowLabel@seat.SeatNumber" />
+                            <span>@(seat.SeatType == "Wheelchair" ? "♿" : seat.SeatNumber.ToString())</span>
+                        </label>
+                    }
+                </div>
+            }
+        </div>
+
+        <p class="text-center text-muted small">斜線：已售出　深藍：已選取　♿：無障礙座位（請留給有需要的觀眾）</p>
+
+        <div class="seat-footer">
+            <span>已選取 <span id="selected-count">0</span>/@count 個座位</span>
+            <button type="submit" id="confirm" class="btn btn-ticket" disabled>確認</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    const limit = @count;
+    const boxes = [...document.querySelectorAll("#seat-form input[type=checkbox]")];
+
+    function update() {
+        const picked = boxes.filter(b => b.checked).length;
+        document.getElementById("selected-count").textContent = picked;
+        document.getElementById("confirm").disabled = picked !== limit;
+        // 選滿後，其他座位暫時不能點
+        boxes.forEach(b => {
+            if (!b.closest(".sold")) b.disabled = !b.checked && picked >= limit;
+        });
+    }
+
+    boxes.forEach(b => b.addEventListener("change", update));
+    // 按上一頁回來時，瀏覽器會保留勾選狀態
+    window.addEventListener("pageshow", update);
+</script>
+}

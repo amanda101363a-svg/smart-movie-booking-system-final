@@ -1,0 +1,49 @@
+@model MovieBookingWeb.Models.AssistantViewModel
+
+@{
+    ViewData["Title"] = "AI 助理";
+    var examples = new[] { "推薦適合闔家觀賞的電影", "我想看科幻冒險片", "開演前多久可以退票？", "台中有哪間影城？" };
+}
+
+<div class="assistant-page">
+    <h1>AI 助理</h1>
+    <p class="text-muted">可以請我推薦電影，或詢問訂票、退票等問題。</p>
+
+    <div class="assistant-examples">
+        @foreach (var example in examples)
+        {
+            <button type="button" class="btn btn-sm btn-outline-navy"
+                    onclick="document.getElementById('question').value = this.textContent.trim()">@example</button>
+        }
+    </div>
+
+    <form asp-action="Index" method="post" class="assistant-form"
+          onsubmit="this.querySelector('[type=submit]').disabled = true">
+        <input id="question" name="question" class="form-control" maxlength="200" required
+               value="@Model.Question" placeholder="請輸入問題" aria-label="問題" />
+        <button type="submit" class="btn btn-outline-navy">送出</button>
+    </form>
+
+    @if (Model.Error != null)
+    {
+        <div class="alert alert-warning">@Model.Error</div>
+    }
+
+    @if (Model.Answer != null)
+    {
+        <div class="assistant-answer">@Model.Answer</div>
+
+        @foreach (var (movieID, title) in Model.Movies)
+        {
+            <div class="assistant-movie">
+                <a asp-controller="Movie" asp-action="Details" asp-route-id="@movieID">@title</a>
+                <a asp-controller="Movie" asp-action="Book" asp-route-id="@movieID"
+                   class="btn btn-sm btn-outline-navy">訂票</a>
+            </div>
+        }
+    }
+
+    <p class="text-muted small mt-4">
+        問題會傳送給 Google Gemini 處理，請勿輸入個人資料。AI 回答可能有誤，實際內容以網站顯示為準。
+    </p>
+</div>

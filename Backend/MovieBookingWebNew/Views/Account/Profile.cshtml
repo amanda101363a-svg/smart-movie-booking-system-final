@@ -1,0 +1,89 @@
+@model MovieBookingWeb.Models.MemberProfileViewModel
+
+@{
+    ViewData["Title"] = "會員資料";
+}
+
+<div class="profile-page">
+    <h2>會員資料</h2>
+
+    @if (TempData["ProfileSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ProfileSuccess"]
+        </div>
+    }
+
+    @if (TempData["AgeError"] != null)
+    {
+        <div class="alert alert-warning">
+            @TempData["AgeError"]
+        </div>
+    }
+
+    <div class="profile-body">
+        <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="80" height="80" fill="none" stroke="currentColor" stroke-width="1.2">
+                <circle cx="12" cy="8" r="4" /><path d="M4 21c0-5 3.5-7 8-7s8 2 8 7" />
+            </svg>
+        </div>
+
+        <form asp-controller="Account"
+              asp-action="UpdateProfile"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label">姓名</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" class="form-control" readonly />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">密碼</label>
+                <div class="input-group">
+                    <input value="********" class="form-control" readonly aria-label="密碼" />
+                    <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-outline-navy">修改密碼</a>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Phone" class="form-label">電話</label>
+                <input asp-for="Phone" class="form-control" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BirthDate" class="form-label">生日</label>
+                <input asp-for="BirthDate" type="date" class="form-control"
+                       min="1900-01-01" max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       readonly="@Model.BirthDateLocked" />
+                <span asp-validation-for="BirthDate" class="text-danger"></span>
+                @if (Model.BirthDateLocked)
+                {
+                    <div class="form-text">生日填寫後無法自行修改。</div>
+                }
+                else
+                {
+                    <div class="form-text">訂購限制級電影需要年滿 18 歲。</div>
+                }
+            </div>
+
+            <p class="text-muted small">註冊日期：@Model.CreatedAt.ToString("yyyy/MM/dd HH:mm")</p>
+
+            <div class="text-end">
+                <button type="submit" class="btn btn-outline-navy">修改資料</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

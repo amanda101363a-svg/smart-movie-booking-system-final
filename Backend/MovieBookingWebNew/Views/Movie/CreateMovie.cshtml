@@ -1,0 +1,177 @@
+
+@model MovieBookingWeb.Models.CreateMovieViewModel
+
+@{
+    ViewData["Title"] = "新增電影";
+    var theaters = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Theaters;
+}
+
+<h2 class="mb-4">新增電影</h2>
+
+<form asp-controller="Movie"
+      asp-action="CreateMovie"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All"
+         class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title" class="form-label">電影名稱</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Rating" class="form-label">電影分級</label>
+        <select asp-for="Rating" class="form-select">
+            <option value="">請選擇分級</option>
+            <option value="普遍級">普遍級</option>
+            <option value="保護級">保護級</option>
+            <option value="輔導十二歲級">輔導十二歲級</option>
+            <option value="輔導十五歲級">輔導十五歲級</option>
+            <option value="限制級">限制級</option>
+        </select>
+        <span asp-validation-for="Rating" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Duration" class="form-label">電影片長（分鐘）</label>
+        <input asp-for="Duration" type="number" class="form-control" />
+        <span asp-validation-for="Duration" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ReleaseDate" class="form-label">上映日期</label>
+        <input asp-for="ReleaseDate" type="date" class="form-control" />
+        <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PosterURL" class="form-label">海報網址</label>
+        <input asp-for="PosterURL" class="form-control" />
+        <span asp-validation-for="PosterURL" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description" class="form-label">電影簡介</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Description" class="text-danger"></span>
+    </div>
+
+    <fieldset class="mb-3">
+        <legend class="fs-5">場次（可不填）</legend>
+
+        <div id="sessionRows"></div>
+
+        <button type="button" class="btn btn-outline-primary" id="addSession">+ 加入場次</button>
+    </fieldset>
+
+    <template id="sessionTemplate">
+        <div class="row g-2 mb-2 align-items-end session-row">
+            <input type="hidden" name="Sessions.Index" value="__i__" />
+            <label class="col-md-3">影城
+                <select class="form-select cinema" required>
+                    <option value="">請選擇影城</option>
+                    @foreach (var cinema in theaters.Select(t => t.Group!.Name).Distinct())
+                    {
+                        <option>@cinema</option>
+                    }
+                </select>
+            </label>
+            <label class="col-md-2">影廳
+                <select name="Sessions[__i__].TheaterID" class="form-select theater" required>
+                    <option value="">請選擇影廳</option>
+                    @foreach (var theater in theaters)
+                    {
+                        <option value="@theater.Value" data-cinema="@theater.Group!.Name">@theater.Text</option>
+                    }
+                </select>
+            </label>
+            <label class="col-md-4">場次時間
+                <input name="Sessions[__i__].StartTime" type="datetime-local" class="form-control start" required />
+            </label>
+            <label class="col-md-2">基本票價
+                <input name="Sessions[__i__].TicketBasePrice" type="number" class="form-control price"
+                       min="1" max="10000" step="0.01" required />
+            </label>
+            <div class="col-md-1">
+                <button type="button" class="btn btn-outline-danger remove-session">移除</button>
+            </div>
+        </div>
+    </template>
+
+    <button type="submit" class="btn btn-primary">
+        新增電影
+    </button>
+
+    <a asp-controller="Movie"
+       asp-action="Manage"
+       class="btn btn-secondary">
+        返回管理頁面
+    </a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const sessionRows = document.getElementById("sessionRows");
+        let nextIndex = 0;
+
+        // 只顯示所選影城的影廳
+        function filterTheaters(row) {
+            const cinema = row.querySelector(".cinema").value;
+            const theater = row.querySelector(".theater");
+
+            for (const option of theater.options) {
+                if (option.value) {
+                    option.hidden = option.disabled = option.dataset.cinema !== cinema;
+                }
+            }
+
+            theater.disabled = !cinema;
+
+            if (theater.selectedOptions[0]?.disabled) {
+                theater.value = "";
+            }
+        }
+
+        function addRow(saved) {
+            const html = document.getElementById("sessionTemplate").innerHTML;
+            sessionRows.insertAdjacentHTML("beforeend", html.replaceAll("__i__", nextIndex++));
+            const row = sessionRows.lastElementChild;
+
+            if (saved) {
+                const theater = row.querySelector(".theater");
+                theater.value = saved.theaterID;
+                row.querySelector(".cinema").value = theater.selectedOptions[0]?.dataset.cinema ?? "";
+                row.querySelector(".start").value = saved.startTime?.slice(0, 16) ?? "";
+                row.querySelector(".price").value = saved.ticketBasePrice || "";
+            }
+
+            filterTheaters(row);
+        }
+
+        document.getElementById("addSession").addEventListener("click", () => addRow());
+
+        sessionRows.addEventListener("change", function (e) {
+            if (e.target.classList.contains("cinema")) {
+                filterTheaters(e.target.closest(".session-row"));
+            }
+        });
+
+        sessionRows.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-session")) {
+                e.target.closest(".session-row").remove();
+            }
+        });
+
+        // 表單驗證失敗時，還原剛才填的場次
+        const savedSessions = @Json.Serialize(Model.Sessions);
+        savedSessions.forEach(addRow);
+    </script>
+}

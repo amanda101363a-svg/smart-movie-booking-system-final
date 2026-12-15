@@ -1,0 +1,3 @@
+簡報截圖用測試帳號（僅本機）
+Email: demo.shot@demo.invalid
+Password: Shot218213758

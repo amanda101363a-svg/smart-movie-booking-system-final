@@ -1,0 +1,104 @@
+@model List<MovieBookingWeb.Models.SessionManagementViewModel>
+
+@{
+    ViewData["Title"] = "場次管理";
+    bool showPast = ViewBag.ShowPast == true;
+}
+
+<h2>場次管理</h2>
+
+@if (TempData["SessionSuccess"] != null)
+{
+    <div class="alert alert-success">@TempData["SessionSuccess"]</div>
+}
+
+@if (TempData["SessionError"] != null)
+{
+    <div class="alert alert-danger">@TempData["SessionError"]</div>
+}
+
+<div class="mb-3">
+    <a asp-controller="Movie" asp-action="CreateSession" class="btn btn-primary">新增場次</a>
+
+    <a asp-controller="Movie" asp-action="Manage" class="btn btn-secondary">返回電影管理</a>
+
+    @if (showPast)
+    {
+        <a asp-controller="Movie" asp-action="Sessions" class="btn btn-outline-secondary">只看未開演</a>
+    }
+    else
+    {
+        <a asp-controller="Movie" asp-action="Sessions" asp-route-showPast="true"
+           class="btn btn-outline-secondary">顯示已開演的場次</a>
+    }
+</div>
+
+<p class="text-muted small">
+    有訂單的場次不能修改或刪除，只能停用（客人看不到也不能訂，原有訂單不受影響）。
+</p>
+
+<table class="table table-bordered table-striped align-middle">
+    <thead>
+        <tr>
+            <th>場次編號</th>
+            <th>電影名稱</th>
+            <th>影城</th>
+            <th>影廳</th>
+            <th>開演時間</th>
+            <th>基本票價</th>
+            <th>訂單數</th>
+            <th>狀態</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var session in Model)
+        {
+            bool started = session.StartTime <= DateTime.Now;
+
+            <tr>
+                <td>@session.SessionID</td>
+                <td>@session.MovieTitle</td>
+                <td>@session.CinemaName</td>
+                <td>@session.TheaterName</td>
+                <td>@session.StartTime.ToString("yyyy-MM-dd HH:mm")</td>
+                <td>$@session.TicketBasePrice.ToString("0.00")</td>
+                <td>@session.BookingCount</td>
+                <td>
+                    @if (session.IsActive)
+                    {
+                        <span class="badge bg-success">啟用</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">停用</span>
+                    }
+                </td>
+                <td class="text-nowrap">
+                    @if (session.BookingCount == 0 && !started)
+                    {
+                        <a asp-controller="Movie" asp-action="EditSession" asp-route-id="@session.SessionID"
+                           class="btn btn-sm btn-primary">修改</a>
+
+                        <form asp-controller="Movie" asp-action="DeleteSession" asp-route-id="@session.SessionID"
+                              method="post" class="d-inline"
+                              onsubmit="return confirm('確定要刪除這個場次嗎？刪除後無法復原。');">
+                            <button type="submit" class="btn btn-sm btn-danger">刪除</button>
+                        </form>
+                    }
+
+                    @if (!started)
+                    {
+                        <form asp-controller="Movie" asp-action="ToggleSession" asp-route-id="@session.SessionID"
+                              method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                @(session.IsActive ? "停用" : "啟用")
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

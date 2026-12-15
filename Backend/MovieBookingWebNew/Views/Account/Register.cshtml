@@ -1,0 +1,73 @@
+
+@model MovieBookingWeb.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "會員註冊";
+}
+
+<div class="container mt-4">
+    <h2>會員註冊</h2>
+
+    <hr />
+
+    <form asp-controller="Account"
+          asp-action="Register"
+          method="post">
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">姓名</label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Phone" class="form-label">電話</label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="BirthDate" class="form-label">生日</label>
+            <input asp-for="BirthDate" type="date" class="form-control"
+                   min="1900-01-01" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="BirthDate"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label">密碼</label>
+            <input asp-for="Password"
+                   type="password"
+                   class="form-control" />
+            <span asp-validation-for="Password"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ConfirmPassword"
+                   class="form-label">確認密碼</label>
+            <input asp-for="ConfirmPassword"
+                   type="password"
+                   class="form-control" />
+            <span asp-validation-for="ConfirmPassword"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            註冊
+        </button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
